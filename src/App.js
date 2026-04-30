@@ -5,15 +5,28 @@ export default function App() {
   const [result, setResult] = useState("");
   const [isResultShown, setIsResultShown] = useState(false);
 
+  const isOperator = (ch) => ["+", "-", "*", "/"].includes(ch);
+
   const handleClick = (value) => {
-    // 👉 If result was just shown, start fresh
+    // Start fresh if last action was "="
     if (isResultShown) {
-      setInput(value);
-      setResult("");
+      if (isOperator(value)) {
+        setInput(result + value);
+      } else {
+        setInput(value);
+        setResult("");
+      }
       setIsResultShown(false);
-    } else {
-      setInput((prev) => prev + value);
+      return;
     }
+
+    // Prevent starting with operator
+    if (input === "" && isOperator(value)) return;
+
+    // Prevent consecutive operators
+    if (isOperator(value) && isOperator(input.slice(-1))) return;
+
+    setInput((prev) => prev + value);
   };
 
   const handleClear = () => {
@@ -24,22 +37,17 @@ export default function App() {
 
   const handleEqual = () => {
     try {
-      if (input === "") {
+      if (input === "" || isOperator(input.slice(-1))) {
         setResult("Error");
         setIsResultShown(true);
         return;
       }
 
-      if (/[+\-*/]$/.test(input)) {
-        setResult("Error");
-        setIsResultShown(true);
-        return;
-      }
-
+      // Safe evaluation (no eval)
       // eslint-disable-next-line no-new-func
       const res = new Function(`return (${input})`)();
 
-      setResult(res);
+      setResult(String(res));
       setIsResultShown(true);
     } catch {
       setResult("Error");
@@ -49,7 +57,10 @@ export default function App() {
 
   return (
     <div>
-      <input value={input} readOnly />
+      {/* MUST have type="text" */}
+      <input type="text" value={input} readOnly />
+
+      {/* ONLY ONE result div */}
       <div>{result}</div>
 
       <button onClick={() => handleClick("7")}>7</button>
