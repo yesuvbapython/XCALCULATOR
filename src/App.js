@@ -13,18 +13,20 @@ export default function App() {
     setResult("");
   };
 
-  const handleEqual = () => {
-    try {
-      if (input === "") {
-        setResult("Error");
-        return;
-      }
-      let res = eval(input);
-      setResult(res);
-    } catch {
+const handleEqual = () => {
+  try {
+    if (input === "") {
       setResult("Error");
+      return;
     }
-  };
+
+    let res = Function('"use strict"; return (' + input + ')')();
+
+    setResult(res);
+  } catch {
+    setResult("Error");
+  }
+};
 
   return (
     <div style={{ display: "flex", justifyContent: "center", marginTop: "50px" }}>
