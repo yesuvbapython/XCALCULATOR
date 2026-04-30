@@ -1,25 +1,98 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from "react";
 
-function App() {
+export default function App() {
+  const [input, setInput] = useState("");
+  const [result, setResult] = useState("");
+
+  const handleClick = (value) => {
+    setInput((prev) => prev + value);
+  };
+
+  const handleClear = () => {
+    setInput("");
+    setResult("");
+  };
+
+  const handleEqual = () => {
+    try {
+      if (input === "") {
+        setResult("Error");
+        return;
+      }
+      let res = eval(input);
+      setResult(res);
+    } catch {
+      setResult("Error");
+    }
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
+    <div style={{ display: "flex", justifyContent: "center", marginTop: "50px" }}>
+      
+      <div
+        style={{
+          background: "#222",
+          padding: "20px",
+          borderRadius: "10px",
+          width: "260px"
+        }}
+      >
+        
+        {/* INPUT */}
+        <input
+          value={input}
+          readOnly
+          style={{
+            width: "100%",
+            height: "40px",
+            fontSize: "18px",
+            marginBottom: "10px",
+            textAlign: "right"
+          }}
+        />
+
+        {/* RESULT (ONLY ONE DIV) */}
+        <div
+          style={{
+            color: "white",
+            minHeight: "30px",
+            textAlign: "right",
+            marginBottom: "10px"
+          }}
         >
-          Learn React
-        </a>
-      </header>
+          {result}
+        </div>
+
+        {/* BUTTON GRID */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(4, 1fr)",
+            gap: "10px"
+          }}
+        >
+          {["7","8","9","/","4","5","6","*","1","2","3","-","0","C","=","+"].map((btn) => (
+            <button
+              key={btn}
+              onClick={() => {
+                if (btn === "C") handleClear();
+                else if (btn === "=") handleEqual();
+                else handleClick(btn);
+              }}
+              style={{
+                padding: "15px",
+                fontSize: "16px",
+                borderRadius: "5px",
+                border: "none",
+                cursor: "pointer"
+              }}
+            >
+              {btn}
+            </button>
+          ))}
+        </div>
+
+      </div>
     </div>
   );
 }
-
-export default App;
