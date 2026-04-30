@@ -14,76 +14,25 @@ export default function App() {
   };
 
   const handleEqual = () => {
-    try {
-      if (input === "") {
-        setResult("Error");
-        return;
-      }
-
-      // Reject invalid ending operator
-      if (/[+\-*/]$/.test(input)) {
-        setResult("Error");
-        return;
-      }
-
-      const tokens = input.match(/(\d+|\+|\-|\*|\/)/g);
-
-      if (!tokens) {
-        setResult("Error");
-        return;
-      }
-
-      // Validate sequence (no ++, --, etc.)
-      for (let i = 0; i < tokens.length; i++) {
-        if (
-          ["+", "-", "*", "/"].includes(tokens[i]) &&
-          ["+", "-", "*", "/"].includes(tokens[i + 1])
-        ) {
-          setResult("Error");
-          return;
-        }
-      }
-
-      // Step 1: handle * and /
-      let stack = [];
-      let i = 0;
-
-      while (i < tokens.length) {
-        let token = tokens[i];
-
-        if (token === "*" || token === "/") {
-          let prev = stack.pop();
-          let next = tokens[++i];
-
-          let val =
-            token === "*"
-              ? Number(prev) * Number(next)
-              : Number(prev) / Number(next);
-
-          stack.push(val);
-        } else {
-          stack.push(token);
-        }
-        i++;
-      }
-
-      // Step 2: handle + and -
-      let resultValue = Number(stack[0]);
-
-      for (let i = 1; i < stack.length; i += 2) {
-        let op = stack[i];
-        let num = Number(stack[i + 1]);
-
-        if (op === "+") resultValue += num;
-        else resultValue -= num;
-      }
-
-      setResult(resultValue);
-    } catch {
+  try {
+    if (input === "") {
       setResult("Error");
+      return;
     }
-  };
 
+    if (/[+\-*/]$/.test(input)) {
+      setResult("Error");
+      return;
+    }
+
+    // eslint-disable-next-line no-new-func
+    const res = new Function(`return (${input})`)();
+
+    setResult(res);
+  } catch {
+    setResult("Error");
+  }
+};
   return (
     <div
       style={{
